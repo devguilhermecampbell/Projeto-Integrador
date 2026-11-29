@@ -23,8 +23,6 @@ class LocaisExemploSeeder extends Seeder
         'Estoque de peças'     => [20, 120],
         'Recepção'             => [55, -5],
         'Escritório de vendas' => [75, 35],
-        'Sala de TI'           => [90, 80],
-        'Almoxarifado'         => [-10, 60],
         'Test-drive (em rota)' => [450, 520],
     ];
 

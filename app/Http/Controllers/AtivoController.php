@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Services\ValidadorAtivo;
 use App\Models\Ativo;
 use App\Models\Categoria;
 use App\Models\Historico;
+use App\Models\Local;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +18,7 @@ class AtivoController extends Controller
     public function create()
     {
         $categorias = Categoria::orderBy('nome')->get();
-        $locais = \App\Models\Local::orderBy('nome')->get();
+        $locais = Local::orderBy('nome')->get();
 
         return view('cadastro', compact('categorias', 'locais'));
     }
@@ -76,6 +78,52 @@ class AtivoController extends Controller
             'status' => ['nullable', 'in:ativo,inativo,manutencao'],
         ]);
 
+        // Busca a categoria e a localização selecionadas.
+        $categoria = Categoria::findOrFail($dados['categoria_id']);
+
+        $local = !empty($dados['local_id'])
+            ? Local::find($dados['local_id'])
+            : null;
+
+        // Analisa o nome, a categoria e a localização.
+        $resultado = app(ValidadorAtivo::class)->analisar(
+            $dados['nome'],
+            $categoria->nome,
+            $local?->nome
+        );
+
+        // Bloqueia materiais consumíveis e nomes genéricos.
+        if (!empty($resultado['bloqueios'])) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'mensagem' => 'Não foi possível cadastrar esse ativo.',
+                    'bloqueios' => $resultado['bloqueios'],
+                ], 422);
+            }
+
+            return back()
+                ->withInput()
+                ->withErrors(['nome' => $resultado['bloqueios']]);
+        }
+
+        // Solicita confirmação quando existem avisos.
+        if (
+            !empty($resultado['avisos']) &&
+            !$request->boolean('confirmar_validacao')
+        ) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'mensagem' => 'Confira os avisos antes de continuar.',
+                    'avisos' => $resultado['avisos'],
+                    'confirmacao_necessaria' => true,
+                ], 422);
+            }
+
+            return back()
+                ->withInput()
+                ->with('avisos_validacao', $resultado['avisos']);
+        }
+
         $dados['user_id'] = $request->user()->id;
         $dados['status'] = $dados['status'] ?? 'ativo';
 
@@ -97,6 +145,7 @@ class AtivoController extends Controller
             return $ativo;
         });
 
+        // Gera o QR Code.
         $url = route('leitura.qrcode', ['id' => $ativo->id]);
 
         $qrCode = QrCode::format('svg')
@@ -120,7 +169,7 @@ class AtivoController extends Controller
 
         return redirect()->route('ativos.create')
             ->with('sucesso', 'Equipamento cadastrado com sucesso!')
-           ->with('qrCode', 'data:image/svg+xml;base64,' . base64_encode($qrCode))
+            ->with('qrCode', 'data:image/svg+xml;base64,' . base64_encode($qrCode))
             ->with('codigoEtiqueta', $ativo->patrimonio);
     }
 
@@ -188,18 +237,15 @@ class AtivoController extends Controller
         ]);
     }
 
-    
     // EXCLUIR EQUIPAMENTO
     public function destroy(Request $request, $id)
     {
         $ativo = Ativo::findOrFail($id);
 
-        // Exclui o arquivo do QR Code, se existir
         if ($ativo->qr_code) {
             Storage::disk('public')->delete($ativo->qr_code);
         }
 
-        // Os históricos vinculados serão excluídos em cascata
         $ativo->delete();
 
         if ($request->expectsJson()) {
@@ -211,5 +257,4 @@ class AtivoController extends Controller
         return redirect()->route('ativos.index')
             ->with('sucesso', 'Ativo excluído com sucesso!');
     }
-
 }

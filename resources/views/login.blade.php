@@ -189,7 +189,7 @@
                         </svg>
                     </div>
 
-                    <strong>Guilherme</strong>
+                    <strong>usuario</strong>
                 </div>
 
             </div>
