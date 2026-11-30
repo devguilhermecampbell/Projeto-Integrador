@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AsseTrack - Dashboard</title>
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body>
@@ -159,32 +161,26 @@
 
             </div>
 
+            <!-- MAPA RESUMIDO -->
+
             <div class="painel painel-mapa">
 
                 <div class="painel-cabecalho">
                     <div>
                         <h3>Mapa resumido</h3>
-                        <p>Visualização ilustrativa</p>
+                        <p>Localização dos ativos cadastrados</p>
                     </div>
-                    <a href="{{ route('ativos.index') }}" class="botao-mapa" aria-label="Abrir mapa">↗</a>
+
+                    <a href="{{ url('/mapa') }}" class="botao-mapa" aria-label="Abrir mapa completo">↗</a>
                 </div>
 
-                <div class="mapa-simulado">
-                    <div class="area-agua agua-um"></div>
-                    <div class="area-agua agua-dois"></div>
-                    <div class="rua rua-um"></div>
-                    <div class="rua rua-dois"></div>
-                    <div class="rua rua-tres"></div>
+                <div id="mapa-resumido">
+                    <div class="mapa-carregando">Carregando mapa...</div>
+                </div>
 
-                    <div class="marcador marcador1">
-                        <div class="pino azul-pino">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
-                                <circle cx="12" cy="10" r="2.5"/>
-                            </svg>
-                        </div>
-                        <strong>AsseTrack</strong>
-                    </div>
+                <div class="legenda-mapa">
+                    <span><i class="legenda-verde"></i> Localizado</span>
+                    <span><i class="legenda-amarela"></i> Atenção necessária</span>
                 </div>
 
             </div>
@@ -276,6 +272,181 @@
 
     </main>
 </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const elementoMapa = document.getElementById('mapa-resumido');
+
+    const mapa = L.map('mapa-resumido', {
+        zoomControl: true,
+        scrollWheelZoom: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(mapa);
+
+    mapa.setView([0, 0], 2);
+
+    function escaparHTML(valor) {
+        return String(valor ?? '').replace(/[&<>"']/g, function (caractere) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[caractere];
+        });
+    }
+
+    function mostrarErro(mensagem) {
+        elementoMapa.innerHTML =
+            '<div class="mapa-carregando">' + escaparHTML(mensagem) + '</div>';
+    }
+
+    async function carregarMapa() {
+
+        try {
+
+            const resposta = await fetch(@json(route('mapa.dados')));
+
+            if (!resposta.ok) {
+                throw new Error('Não foi possível consultar os dados do mapa.');
+            }
+
+            const dados = await resposta.json();
+
+            const ativos = dados.ativos || [];
+
+            const grupos = new Map();
+
+            ativos.forEach(function (ativo) {
+
+                const local = ativo.local;
+
+                if (!local || local.lat === null || local.lng === null ||
+                    local.lat === undefined || local.lng === undefined) {
+                    return;
+                }
+
+                const chave = local.id ?? local.nome;
+
+                if (!grupos.has(chave)) {
+                    grupos.set(chave, {
+                        local: local,
+                        ativos: []
+                    });
+                }
+
+                grupos.get(chave).ativos.push(ativo);
+            });
+
+            // Remove os marcadores antigos antes de atualizar.
+            mapa.eachLayer(function (camada) {
+                if (camada instanceof L.Marker) {
+                    mapa.removeLayer(camada);
+                }
+            });
+
+            const pontos = [];
+
+            grupos.forEach(function (grupo) {
+
+                const local = grupo.local;
+                const listaAtivos = grupo.ativos;
+
+                const precisaAtencao = listaAtivos.some(function (ativo) {
+                    return ativo.status !== 'localizado';
+                });
+
+                const cor = precisaAtencao ? '#e5a000' : '#239c6a';
+
+                const icone = L.divIcon({
+                    className: 'marcador-resumido',
+                    html: `
+                        <div style="background:${cor}" class="marcador-resumido-circulo">
+                            ${listaAtivos.length}
+                        </div>
+                    `,
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 17]
+                });
+
+                const marcador = L.marker(
+                    [Number(local.lat), Number(local.lng)],
+                    { icon: icone }
+                ).addTo(mapa);
+
+                let conteudo = `
+                    <div class="popup-resumido">
+                        <strong>${escaparHTML(local.nome)}</strong>
+                        <p>${listaAtivos.length} ativo(s) neste local</p>
+                        <ul>
+                `;
+
+                listaAtivos.forEach(function (ativo) {
+                    conteudo += `
+                        <li>
+                            <strong>${escaparHTML(ativo.nome)}</strong><br>
+                            Patrimônio: ${escaparHTML(ativo.patrimonio)}<br>
+                            Status: ${escaparHTML(ativo.status_texto ?? ativo.status)}
+                        </li>
+                    `;
+                });
+
+                conteudo += '</ul></div>';
+
+                marcador.bindPopup(conteudo);
+
+                pontos.push([
+                    Number(local.lat),
+                    Number(local.lng)
+                ]);
+
+            });
+
+            elementoMapa.querySelector('.mapa-carregando')?.remove();
+
+            if (pontos.length > 0) {
+
+                if (pontos.length === 1) {
+                    mapa.setView(pontos[0], 15);
+                } else {
+                    mapa.fitBounds(pontos, {
+                        padding: [20, 20],
+                        maxZoom: 15
+                    });
+                }
+
+            } else {
+                mostrarErro('Nenhum ativo possui coordenadas cadastradas.');
+            }
+
+            setTimeout(function () {
+                mapa.invalidateSize();
+            }, 200);
+
+        } catch (erro) {
+
+            console.error('Erro ao carregar mapa resumido:', erro);
+            mostrarErro('Não foi possível carregar o mapa. Verifique sua conexão.');
+
+        }
+
+    }
+
+    carregarMapa();
+
+    setInterval(function () {
+        carregarMapa();
+    }, 60000);
+
+});
+</script>
 
 </body>
 </html>
