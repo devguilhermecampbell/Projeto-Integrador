@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -34,6 +33,11 @@
         $linkMaps = $ativo->local->link_maps
             ?: 'https://www.google.com/maps/search/?api=1&query=' . urlencode($ativo->local->nome);
     }
+
+    // QR Code gerado na hora (não depende de arquivo salvo no disco do servidor)
+    $qrCodeSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+        ->size(300)
+        ->generate(route('leitura.qrcode', $ativo->id));
 @endphp
 
 <div class="tela-sistema">
@@ -86,7 +90,7 @@
                         </div>
                         <div class="informacao">
                             <span class="rotulo">QR CODE</span>
-                            <strong>{{ $ativo->qr_code ? 'Gerado' : 'Não gerado' }}</strong>
+                            <strong>Gerado</strong>
                         </div>
                         <div class="informacao">
                             <span class="rotulo">ÚLTIMA LOCALIZAÇÃO</span>
@@ -140,15 +144,11 @@
 
                     <div class="cartao-qr">
                         <div class="qr-visual">
-                            @if ($ativo->qr_code)
-                                <img
-                                    class="imagem-qr"
-                                    src="{{ asset('storage/' . $ativo->qr_code) }}"
-                                    alt="QR Code do ativo {{ $ativo->patrimonio }}"
-                                >
-                            @else
-                                <span>QR Code não gerado</span>
-                            @endif
+                            <img
+                                class="imagem-qr"
+                                src="data:image/svg+xml;base64,{{ base64_encode($qrCodeSvg) }}"
+                                alt="QR Code do ativo {{ $ativo->patrimonio }}"
+                            >
                         </div>
                         <strong>{{ $ativo->patrimonio }}</strong>
                         <span>Escaneie para abrir o registro do ativo</span>
