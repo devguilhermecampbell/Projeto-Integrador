@@ -499,3 +499,107 @@ body {
     }
 
 }
+
+
+/* =========================================
+   PADRONIZAÇÃO DE FONTES - REGISTRO GPS
+========================================= */
+
+/* Menu lateral */
+.logo h2 {
+    font-size: 18px;
+}
+
+.logo p {
+    font-size: 13px;
+}
+
+.lista-menu li a {
+    font-size: 14px;
+}
+
+.informacao-menu {
+    font-size: 13px;
+}
+
+.informacao-menu strong {
+    font-size: 14px;
+}
+
+.informacao-menu p {
+    font-size: 13px;
+}
+
+/* Cabeçalho */
+.subtitulo {
+    font-size: 13px;
+}
+
+.titulo-pagina h1 {
+    font-size: 29px;
+}
+
+.usuario {
+    font-size: 14px;
+}
+
+/* Cartões */
+.caixa-registro h3,
+.caixa-status h3 {
+    font-size: 20px;
+}
+
+.descricao {
+    font-size: 14px;
+}
+
+/* Campos */
+.campo label {
+    font-size: 14px;
+}
+
+.campo input {
+    font-size: 15px;
+    height: 42px;
+}
+
+/* Aviso GPS */
+.aviso-gps strong {
+    font-size: 14px;
+}
+
+.aviso-gps p {
+    font-size: 13px;
+}
+
+/* Botões */
+.botoes button {
+    font-size: 14px;
+    min-height: 42px;
+}
+
+/* Painel de status */
+.status-item strong {
+    font-size: 14px;
+}
+
+.status-item p {
+    font-size: 13px;
+}
+
+/* Ajustes para telas menores */
+@media (max-width: 600px) {
+    .titulo-pagina h1 {
+        font-size: 24px;
+    }
+
+    .caixa-registro h3,
+    .caixa-status h3 {
+        font-size: 18px;
+    }
+
+    .campo input {
+        font-size: 14px;
+    }
+}
+

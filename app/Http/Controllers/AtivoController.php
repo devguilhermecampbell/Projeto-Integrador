@@ -10,6 +10,7 @@ use App\Models\Local;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class AtivoController extends Controller
@@ -23,10 +24,11 @@ class AtivoController extends Controller
         return view('cadastro', compact('categorias', 'locais'));
     }
 
-    // LISTAR EQUIPAMENTOS
+    // LISTAR SOMENTE OS ATIVOS DO USUÁRIO LOGADO
     public function index(Request $request)
     {
-        $consulta = Ativo::with(['categoria', 'local', 'usuario'])
+        $consulta = Ativo::where('user_id', $request->user()->id)
+            ->with(['categoria', 'local', 'usuario'])
             ->orderBy('nome');
 
         if ($request->filled('busca')) {
@@ -70,7 +72,15 @@ class AtivoController extends Controller
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255'],
-            'patrimonio' => ['required', 'string', 'max:255', 'unique:ativos,patrimonio'],
+
+            'patrimonio' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('ativos', 'patrimonio')
+                    ->where('user_id', $request->user()->id),
+            ],
+
             'numero_serie' => ['nullable', 'string', 'max:255'],
             'categoria_id' => ['required', 'exists:categorias,id'],
             'local_id' => ['nullable', 'exists:locals,id'],
@@ -78,21 +88,18 @@ class AtivoController extends Controller
             'status' => ['nullable', 'in:ativo,inativo,manutencao'],
         ]);
 
-        // Busca a categoria e a localização selecionadas.
         $categoria = Categoria::findOrFail($dados['categoria_id']);
 
         $local = !empty($dados['local_id'])
             ? Local::find($dados['local_id'])
             : null;
 
-        // Analisa o nome, a categoria e a localização.
         $resultado = app(ValidadorAtivo::class)->analisar(
             $dados['nome'],
             $categoria->nome,
             $local?->nome
         );
 
-        // Bloqueia materiais consumíveis e nomes genéricos.
         if (!empty($resultado['bloqueios'])) {
             if ($request->expectsJson()) {
                 return response()->json([
@@ -106,7 +113,6 @@ class AtivoController extends Controller
                 ->withErrors(['nome' => $resultado['bloqueios']]);
         }
 
-        // Solicita confirmação quando existem avisos.
         if (
             !empty($resultado['avisos']) &&
             !$request->boolean('confirmar_validacao')
@@ -124,6 +130,7 @@ class AtivoController extends Controller
                 ->with('avisos_validacao', $resultado['avisos']);
         }
 
+        // Vincula o ativo ao usuário que está cadastrado no sistema.
         $dados['user_id'] = $request->user()->id;
         $dados['status'] = $dados['status'] ?? 'ativo';
 
@@ -173,14 +180,12 @@ class AtivoController extends Controller
             ->with('codigoEtiqueta', $ativo->patrimonio);
     }
 
-    // EXIBIR DETALHES DO ATIVO
-    public function show($id)
+    // EXIBIR DETALHES SOMENTE DOS ATIVOS DO USUÁRIO
+    public function show(Request $request, $id)
     {
-        $ativo = Ativo::with([
-            'categoria',
-            'local',
-            'usuario'
-        ])->findOrFail($id);
+        $ativo = Ativo::where('user_id', $request->user()->id)
+            ->with(['categoria', 'local', 'usuario'])
+            ->findOrFail($id);
 
         $historicos = $ativo->historicos()
             ->with(['localNovo', 'usuario'])
@@ -191,19 +196,24 @@ class AtivoController extends Controller
         return view('detalhes', compact('ativo', 'historicos'));
     }
 
-    // ATUALIZAR EQUIPAMENTO
+    // ATUALIZAR SOMENTE OS PRÓPRIOS ATIVOS
     public function update(Request $request, $id)
     {
-        $ativo = Ativo::findOrFail($id);
+        $ativo = Ativo::where('user_id', $request->user()->id)
+            ->findOrFail($id);
 
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:255'],
+
             'patrimonio' => [
                 'required',
                 'string',
                 'max:255',
-                'unique:ativos,patrimonio,' . $ativo->id
+                Rule::unique('ativos', 'patrimonio')
+                    ->where('user_id', $request->user()->id)
+                    ->ignore($ativo->id),
             ],
+
             'numero_serie' => ['nullable', 'string', 'max:255'],
             'categoria_id' => ['required', 'exists:categorias,id'],
             'local_id' => ['nullable', 'exists:locals,id'],
@@ -237,10 +247,11 @@ class AtivoController extends Controller
         ]);
     }
 
-    // EXCLUIR EQUIPAMENTO
+    // EXCLUIR SOMENTE OS PRÓPRIOS ATIVOS
     public function destroy(Request $request, $id)
     {
-        $ativo = Ativo::findOrFail($id);
+        $ativo = Ativo::where('user_id', $request->user()->id)
+            ->findOrFail($id);
 
         if ($ativo->qr_code) {
             Storage::disk('public')->delete($ativo->qr_code);

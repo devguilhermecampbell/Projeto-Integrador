@@ -14,22 +14,34 @@ class LeituraController extends Controller
 
     public function buscar(Request $request)
     {
-        $request->validate(['codigo' => 'required|string|max:500']);
+        $request->validate([
+            'codigo' => 'required|string|max:500'
+        ]);
 
         $codigo = trim($request->codigo);
 
-        // Se o QR trouxer uma URL, usa o último trecho dela (ex.: .../leitura/1 -> 1)
+        // Se o QR trouxer uma URL, utiliza o último trecho dela.
         if (filter_var($codigo, FILTER_VALIDATE_URL)) {
             $caminho = parse_url($codigo, PHP_URL_PATH) ?? '';
             $codigo = trim(basename($caminho));
         }
 
-        $ativo = Ativo::where('patrimonio', $codigo)
-            ->when(ctype_digit($codigo), fn ($q) => $q->orWhere('id', $codigo))
+        // Busca somente ativos cadastrados pelo usuário conectado.
+        $ativo = Ativo::where('user_id', $request->user()->id)
+            ->where(function ($query) use ($codigo) {
+                $query->where('patrimonio', $codigo);
+
+                if (ctype_digit($codigo)) {
+                    $query->orWhere('id', $codigo);
+                }
+            })
             ->first();
 
+        // Se pertencer a outra conta, não será encontrado.
         if (!$ativo) {
-            return response()->json(['erro' => 'Nenhum ativo encontrado para este código.'], 404);
+            return response()->json([
+                'erro' => 'Nenhum ativo encontrado para este código na sua conta.'
+            ], 404);
         }
 
         return response()->json([

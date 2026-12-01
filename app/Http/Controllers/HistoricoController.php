@@ -10,35 +10,55 @@ use App\Models\Local;
 class HistoricoController extends Controller
 {
     public function index(Request $request)
-{
-    $historicos = Historico::with([
-        'ativo',
-        'localAnterior',
-        'localNovo',
-        'usuario'
-    ])
-    ->when($request->ativo_id, fn ($q, $v) => $q->where('ativo_id', $v))
-    ->when($request->local_id, fn ($q, $v) => $q->where('local_novo_id', $v))
-    ->when($request->data, fn ($q, $v) => $q->whereDate('data_movimentacao', $v))
-    ->orderBy('data_movimentacao', 'desc')
-    ->paginate(15)
-    ->withQueryString();
+    {
+        $userId = $request->user()->id;
 
-    return view('historico', [
-        'historicos'     => $historicos,
-        'movimentosHoje' => Historico::whereDate('data_movimentacao', today())->count(),
-        'movimentosMes'  => Historico::whereMonth('data_movimentacao', now()->month)
-                                     ->whereYear('data_movimentacao', now()->year)
-                                     ->count(),
-        'totalMovimentos' => Historico::count(),
-        'ativos'         => Ativo::orderBy('nome')->get(),
-        'locais'         => Local::orderBy('nome')->get(),
-    ]);
-}
+        // Busca somente os ativos da conta conectada
+        $ativosDoUsuario = Ativo::where('user_id', $userId)
+            ->pluck('id');
+
+        // Busca somente o histórico desses ativos
+        $historicos = Historico::with([
+            'ativo',
+            'localAnterior',
+            'localNovo',
+            'usuario'
+        ])
+        ->whereIn('ativo_id', $ativosDoUsuario)
+        ->when($request->ativo_id, fn ($q, $v) => $q->where('ativo_id', $v))
+        ->when($request->local_id, fn ($q, $v) => $q->where('local_novo_id', $v))
+        ->when($request->data, fn ($q, $v) => $q->whereDate('data_movimentacao', $v))
+        ->orderBy('data_movimentacao', 'desc')
+        ->paginate(15)
+        ->withQueryString();
+
+        return view('historico', [
+            'historicos' => $historicos,
+
+            'movimentosHoje' => Historico::whereIn('ativo_id', $ativosDoUsuario)
+                ->whereDate('data_movimentacao', today())
+                ->count(),
+
+            'movimentosMes' => Historico::whereIn('ativo_id', $ativosDoUsuario)
+                ->whereMonth('data_movimentacao', now()->month)
+                ->whereYear('data_movimentacao', now()->year)
+                ->count(),
+
+            'totalMovimentos' => Historico::whereIn('ativo_id', $ativosDoUsuario)
+                ->count(),
+
+            'ativos' => Ativo::where('user_id', $userId)
+                ->orderBy('nome')
+                ->get(),
+
+            'locais' => Local::orderBy('nome')->get(),
+        ]);
+    }
 
     public function show($id)
     {
-        $ativo = Ativo::findOrFail($id);
+        $ativo = Ativo::where('user_id', auth()->id())
+            ->findOrFail($id);
 
         $historicos = Historico::with([
             'localAnterior',
@@ -63,7 +83,9 @@ class HistoricoController extends Controller
             'descricao' => ['nullable', 'string'],
         ]);
 
-        $ativo = Ativo::findOrFail($dados['ativo_id']);
+        // Impede movimentar ativos de outra conta
+        $ativo = Ativo::where('user_id', $request->user()->id)
+            ->findOrFail($dados['ativo_id']);
 
         $localAnterior = $ativo->local_id;
 

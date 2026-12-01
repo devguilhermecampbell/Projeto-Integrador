@@ -268,3 +268,61 @@
     }
 }
 
+
+/* Botão Sair */
+.mu-sair-form {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.mu-sair {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+}
+
+.mu-sair:hover {
+    background: #dc2626;
+}
+
+.mu-sair svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.tela-sistema.menu-fechado > .conteudo-principal {
+    padding-left: 75px !important;
+}
+
+.pagina-historico.menu-fechado > .conteudo-hist {
+    padding-left: 75px !important;
+}
+
+@media screen and (max-width: 650px) {
+    .tela-sistema.menu-fechado > .conteudo-principal {
+        padding-left: 75px !important;
+    }
+
+    .pagina-historico.menu-fechado > .conteudo-hist {
+        padding-left: 75px !important;
+    }
+}
+
+

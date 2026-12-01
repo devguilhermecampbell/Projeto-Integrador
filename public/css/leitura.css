@@ -692,3 +692,118 @@ body {
         max-width: 100%;
     }
 }
+
+
+/* =========================================
+   PADRONIZAÇÃO DE FONTES - LEITURA QR CODE
+========================================= */
+
+/* Menu lateral */
+.logo h2 {
+    font-size: 18px;
+}
+
+.logo p {
+    font-size: 13px;
+}
+
+.lista-menu a {
+    font-size: 14px;
+}
+
+.gps-lateral h4 {
+    font-size: 14px;
+}
+
+.gps-lateral p {
+    font-size: 13px;
+}
+
+/* Cabeçalho */
+.subtitulo {
+    font-size: 13px;
+}
+
+.titulo-pagina h1 {
+    font-size: 29px;
+}
+
+.usuario {
+    font-size: 14px;
+}
+
+/* Simulação do celular */
+.barra-celular {
+    font-size: 12px;
+}
+
+.resultado-camera strong {
+    font-size: 13px;
+}
+
+.resultado-camera p {
+    font-size: 12px;
+}
+
+/* Painel de informações */
+.titulo-painel h2 {
+    font-size: 20px;
+}
+
+.titulo-painel p {
+    font-size: 14px;
+}
+
+/* Dados identificados */
+.dado span {
+    font-size: 13px;
+}
+
+.dado strong {
+    font-size: 15px;
+}
+
+/* Confirmação */
+.texto-confirmacao strong {
+    font-size: 15px;
+}
+
+.texto-confirmacao p {
+    font-size: 13px;
+}
+
+.botao-continuar {
+    font-size: 14px;
+    min-height: 42px;
+}
+
+.botao-continuar span {
+    font-size: 18px;
+}
+
+/* Botão de fechar câmera */
+.botao-fechar-camera {
+    font-size: 14px;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 650px) {
+    .titulo-pagina h1 {
+        font-size: 24px;
+    }
+
+    .titulo-painel h2 {
+        font-size: 19px;
+    }
+
+    .dado strong {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .titulo-pagina h1 {
+        font-size: 21px;
+    }
+}
+

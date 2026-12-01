@@ -3,33 +3,42 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ativo;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Indicadores principais
-        $totalAtivos = Ativo::count();
+        // Identifica o usuário conectado
+        $userId = $request->user()->id;
 
-        $ativosLocalizados = Ativo::whereNotNull('local_id')->count();
+        // Indicadores principais: somente ativos do usuário
+        $totalAtivos = Ativo::where('user_id', $userId)->count();
 
-        $ativosSemLocalizacao = Ativo::whereNull('local_id')->count();
+        $ativosLocalizados = Ativo::where('user_id', $userId)
+            ->whereNotNull('local_id')
+            ->count();
 
-        $ativosSemAtualizacao = Ativo::where(
-            'updated_at',
-            '<=',
-            now()->subHours(72)
-        )->count();
+        $ativosSemLocalizacao = Ativo::where('user_id', $userId)
+            ->whereNull('local_id')
+            ->count();
+
+        $ativosSemAtualizacao = Ativo::where('user_id', $userId)
+            ->where('updated_at', '<=', now()->subHours(72))
+            ->count();
 
         // Percentual de ativos localizados
         $percentualLocalizados = $totalAtivos > 0
             ? round(($ativosLocalizados / $totalAtivos) * 100)
             : 0;
 
-        // Quantidade de ativos por categoria
+        // Quantidade de ativos por categoria: somente do usuário
         $categorias = DB::table('categorias')
-            ->leftJoin('ativos', 'categorias.id', '=', 'ativos.categoria_id')
+            ->leftJoin('ativos', function ($join) use ($userId) {
+                $join->on('categorias.id', '=', 'ativos.categoria_id')
+                    ->where('ativos.user_id', '=', $userId);
+            })
             ->select(
                 'categorias.id',
                 'categorias.nome',
@@ -45,9 +54,9 @@ class DashboardController extends Controller
         // Data limite para considerar um ativo sem atualização
         $limiteAtualizacao = now()->subHours(72);
 
-        // Busca os ativos críticos
-        // Critérios: sem localização ou sem atualização há mais de 72 horas
-        $ativosCriticos = Ativo::with([
+        // Busca somente os ativos críticos do usuário conectado
+        $ativosCriticos = Ativo::where('user_id', $userId)
+            ->with([
                 'categoria',
                 'local',
                 'usuario'

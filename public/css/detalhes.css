@@ -758,3 +758,139 @@ button, a {
         flex-direction: column;
     }
 }
+
+/* =========================================
+   PADRONIZAÇÃO DE FONTES - DETALHES
+   Melhor leitura em telas grandes e TVs
+========================================= */
+
+/* Menu lateral */
+.logo h2 {
+    font-size: 18px;
+}
+
+.logo p {
+    font-size: 13px;
+}
+
+.lista-menu a {
+    font-size: 14px;
+    min-height: 40px;
+}
+
+.gps-lateral h4 {
+    font-size: 14px;
+}
+
+.gps-lateral p {
+    font-size: 13px;
+}
+
+.gps-lateral span {
+    font-size: 12px;
+}
+
+/* Cabeçalho */
+.subtitulo {
+    font-size: 13px;
+}
+
+.titulo-pagina h1 {
+    font-size: 28px;
+}
+
+.usuario {
+    font-size: 14px;
+}
+
+/* Identificação do ativo */
+.etiqueta-patrimonio {
+    font-size: 12px;
+}
+
+.status {
+    font-size: 12px;
+}
+
+.identificacao h2 {
+    font-size: 21px;
+}
+
+.numero-serie {
+    font-size: 13px;
+}
+
+/* Informações do patrimônio */
+.rotulo {
+    font-size: 12px;
+}
+
+.informacao strong {
+    font-size: 14px;
+}
+
+/* Histórico */
+.titulo-secao h2,
+.painel-qr h2,
+.localizacao-atual h2 {
+    font-size: 18px;
+}
+
+.titulo-secao a {
+    font-size: 13px;
+}
+
+.dados-movimentacao strong {
+    font-size: 14px;
+}
+
+.dados-movimentacao p {
+    font-size: 13px;
+}
+
+/* QR Code */
+.painel-qr > p {
+    font-size: 13px;
+}
+
+.cartao-qr > strong {
+    font-size: 13px;
+}
+
+.cartao-qr > span {
+    font-size: 12px;
+}
+
+.botao-ler,
+.botao-localizacao {
+    font-size: 13px;
+    min-height: 38px;
+}
+
+/* Localização */
+.texto-localizacao strong {
+    font-size: 14px;
+}
+
+.texto-localizacao p {
+    font-size: 13px;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 650px) {
+    .titulo-pagina h1 {
+        font-size: 23px;
+    }
+
+    .identificacao h2 {
+        font-size: 18px;
+    }
+
+    .informacao strong {
+        font-size: 13px;
+    }
+
+    .dados-movimentacao strong {
+        font-size: 13px;
+    }
+}

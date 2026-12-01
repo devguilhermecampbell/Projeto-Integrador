@@ -1,3 +1,4 @@
+
 @php
     $primeiroAtivoId = \App\Models\Ativo::value('id');
 @endphp
@@ -20,16 +21,6 @@
     </div>
 
     <ul class="lista-menu">
-
-        <li>
-            <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'ativo' : '' }}">
-                <svg viewBox="0 0 24 24">
-                    <rect x="5" y="11" width="14" height="10" rx="2"/>
-                    <path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v3"/>
-                </svg>
-                Login
-            </a>
-        </li>
 
         <li>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'ativo' : '' }}">
@@ -72,9 +63,8 @@
             </a>
         </li>
 
-        {{-- Provisório: ainda sem tela própria --}}
         <li>
-           <a href="{{ route('leitura.index') }}" class="{{ request()->routeIs('movimentar.create') ? 'ativo' : '' }}">
+            <a href="{{ route('leitura.index') }}" class="{{ request()->routeIs('leitura.index') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/>
                 </svg>
@@ -82,7 +72,6 @@
             </a>
         </li>
 
-        {{-- Provisório: ainda sem tela própria --}}
         <li>
             <a href="{{ route('ativos.index') }}">
                 <svg viewBox="0 0 24 24">
@@ -123,6 +112,20 @@
             <strong>QR + GPS ativo</strong>
         </div>
         <p>Registros móveis sincronizados com mapa corporativo em tempo real</p>
+    </div>
+
+    <div class="menu-sair">
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                </svg>
+                Sair
+            </button>
+        </form>
     </div>
 
 </nav>

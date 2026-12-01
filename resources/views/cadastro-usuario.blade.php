@@ -212,8 +212,6 @@
 
 <div class="tela-sistema">
 
-    @include('partials.sidebar')
-
     <main class="conteudo-principal">
 
         <header class="cabecalho">

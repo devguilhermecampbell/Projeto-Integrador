@@ -1,14 +1,13 @@
 
 <link rel="stylesheet" href="{{ asset('css/menu.css') }}">
 
-<!-- Botão para abrir e fechar o menu -->
-<button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+<button type="button" class="menu-toggle" id="menuToggle"
+    aria-label="Abrir menu" aria-expanded="false">
     ☰
 </button>
 
 <nav class="menu-unico">
 
-    <!-- Logo -->
     <div class="mu-logo">
         <div class="mu-logo-icone">
             <svg viewBox="0 0 24 24">
@@ -18,25 +17,13 @@
                 <path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/>
             </svg>
         </div>
-
         <div>
             <h2>AsseTrack</h2>
             <p>Gestão de ativos</p>
         </div>
     </div>
 
-    <!-- Itens do menu -->
     <ul class="mu-lista">
-
-        <li>
-            <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'ativo' : '' }}">
-                <svg viewBox="0 0 24 24">
-                    <rect x="5" y="11" width="14" height="10" rx="2"/>
-                    <path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v3"/>
-                </svg>
-                Login
-            </a>
-        </li>
 
         <li>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'ativo' : '' }}">
@@ -110,7 +97,18 @@
 
     </ul>
 
-    <!-- Informações do sistema -->
+    <form action="{{ route('logout') }}" method="POST" class="mu-sair-form">
+        @csrf
+        <button type="submit" class="mu-sair">
+            <svg viewBox="0 0 24 24">
+                <path d="M10 17l5-5-5-5"/>
+                <path d="M15 12H3"/>
+                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+            </svg>
+            Sair
+        </button>
+    </form>
+
     <div class="mu-info">
         <strong>QR + GPS ativo</strong>
         <p>Registros móveis sincronizados com mapa corporativo em tempo real</p>
@@ -118,10 +116,8 @@
 
 </nav>
 
-<!-- Funcionamento do botão -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const menu = document.querySelector('.menu-unico');
     const botao = document.getElementById('menuToggle');
 
@@ -134,23 +130,13 @@ document.addEventListener('DOMContentLoaded', function () {
     tela.classList.add('menu-fechado');
 
     botao.addEventListener('click', function () {
-
         tela.classList.toggle('menu-fechado');
 
         const fechado = tela.classList.contains('menu-fechado');
 
-        botao.textContent = fechado ? '☰' : '✕';
-
-        botao.setAttribute(
-            'aria-label',
-            fechado ? 'Abrir menu' : 'Fechar menu'
-        );
-
-        botao.setAttribute(
-            'aria-expanded',
-            fechado ? 'false' : 'true'
-        );
+        botao.textContent = fechado ? '☰' : '×';
+        botao.setAttribute('aria-label', fechado ? 'Abrir menu' : 'Fechar menu');
+        botao.setAttribute('aria-expanded', fechado ? 'false' : 'true');
     });
-
 });
 </script>
