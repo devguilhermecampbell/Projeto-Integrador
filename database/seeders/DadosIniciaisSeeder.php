@@ -25,7 +25,9 @@ class DadosIniciaisSeeder extends Seeder
         ];
 
         foreach ($categorias as $nome) {
-            Categoria::firstOrCreate(['nome' => $nome]);
+            Categoria::firstOrCreate([
+                'nome' => $nome,
+            ]);
         }
 
         // Localizações da FMC Center Car
@@ -116,11 +118,5 @@ class DadosIniciaisSeeder extends Seeder
                 ]
             );
         }
-
-        // Remove locais que não fazem parte da operação.
-        Local::whereIn('nome', [
-            'Sala de TI',
-            'Almoxarifado',
-        ])->delete();
     }
 }

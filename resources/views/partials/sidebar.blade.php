@@ -26,7 +26,8 @@
     <ul class="mu-lista">
 
         <li>
-            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'ativo' : '' }}">
+            <a href="{{ route('dashboard') }}"
+                class="{{ request()->routeIs('dashboard') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <rect x="4" y="4" width="7" height="7" rx="1"/>
                     <rect x="13" y="4" width="7" height="7" rx="1"/>
@@ -38,7 +39,8 @@
         </li>
 
         <li>
-            <a href="{{ route('ativos.index') }}" class="{{ request()->routeIs('ativos.index') ? 'ativo' : '' }}">
+            <a href="{{ route('ativos.index') }}"
+                class="{{ request()->routeIs('ativos.index') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <rect x="4" y="5" width="16" height="14" rx="2"/>
                     <path d="M8 9h8M8 13h8M8 16h4"/>
@@ -48,7 +50,8 @@
         </li>
 
         <li>
-            <a href="{{ route('ativos.create') }}" class="{{ request()->routeIs('ativos.create') ? 'ativo' : '' }}">
+            <a href="{{ route('ativos.create') }}"
+                class="{{ request()->routeIs('ativos.create') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <circle cx="9" cy="8" r="3"/>
                     <path d="M3 20v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/>
@@ -58,7 +61,8 @@
         </li>
 
         <li>
-            <a href="{{ route('leitura.index') }}" class="{{ request()->routeIs('leitura.index') ? 'ativo' : '' }}">
+            <a href="{{ route('leitura.index') }}"
+                class="{{ request()->routeIs('leitura.*') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-2zM14 18h2v2h-2z"/>
                 </svg>
@@ -67,17 +71,8 @@
         </li>
 
         <li>
-            <a href="{{ route('leitura.index') }}" class="{{ request()->routeIs('movimentar.create') ? 'ativo' : '' }}">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 22s8-7.2 8-13a8 8 0 1 0-16 0c0 5.8 8 13 8 13z"/>
-                    <circle cx="12" cy="9" r="2.5"/>
-                </svg>
-                Registro por GPS
-            </a>
-        </li>
-
-        <li>
-            <a href="{{ route('mapa.index') }}" class="{{ request()->routeIs('mapa.index') ? 'ativo' : '' }}">
+            <a href="{{ route('mapa.index') }}"
+                class="{{ request()->routeIs('mapa.index') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>
                 </svg>
@@ -86,7 +81,8 @@
         </li>
 
         <li>
-            <a href="{{ route('historicos.index') }}" class="{{ request()->routeIs('historicos.index') ? 'ativo' : '' }}">
+            <a href="{{ route('historicos.index') }}"
+                class="{{ request()->routeIs('historicos.index') ? 'ativo' : '' }}">
                 <svg viewBox="0 0 24 24">
                     <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/>
                     <path d="M3 3v5h5M12 7v5l3 2"/>
