@@ -57,9 +57,11 @@ class HistoricoController extends Controller
 
     public function show($id)
     {
+        // Busca somente ativos pertencentes ao usuário conectado
         $ativo = Ativo::where('user_id', auth()->id())
             ->findOrFail($id);
 
+        // Busca o histórico completo do ativo
         $historicos = Historico::with([
             'localAnterior',
             'localNovo',
@@ -69,10 +71,8 @@ class HistoricoController extends Controller
         ->orderBy('data_movimentacao', 'desc')
         ->get();
 
-        return response()->json([
-            'ativo' => $ativo,
-            'historicos' => $historicos
-        ]);
+        // Abre a página visual do histórico
+        return view('historico-ativo', compact('ativo', 'historicos'));
     }
 
     public function store(Request $request)
